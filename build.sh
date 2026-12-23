@@ -25,6 +25,23 @@ if [ "$MODE" = "release" ]; then
     ARCH_FLAGS=(--arch arm64 --arch x86_64)
 fi
 
+# Some Command Line Tools releases ship an SDK whose SwiftUI needs a compiler plugin they
+# don't include, so nothing that uses @State compiles. If the default SDK can't build a
+# tiny SwiftUI view, use the newest installed SDK that can. Set SDKROOT to choose one yourself.
+can_build_swiftui() {
+    printf 'import SwiftUI\nstruct V: View { @State var x = 0; var body: some View { Text("\\(x)") } }\n' \
+        | xcrun swiftc -typecheck "$@" - >/dev/null 2>&1
+}
+if [ -z "${SDKROOT:-}" ] && ! can_build_swiftui; then
+    for sdk in $(ls -d "$(xcode-select -p)"/SDKs/MacOSX*.*.sdk 2>/dev/null | sort -rV); do
+        if can_build_swiftui -sdk "$sdk"; then
+            export SDKROOT="$sdk"
+            echo "▸ The default macOS SDK can't build SwiftUI here; using $(basename "$sdk")"
+            break
+        fi
+    done
+fi
+
 echo "▸ Compiling…"
 swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}
 BIN="$(swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin-path)/$APP_NAME"

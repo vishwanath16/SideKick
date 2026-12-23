@@ -207,6 +207,7 @@ enum Action: Hashable {
     case shortcut(KeyShortcut)
     case system(SystemAction)
     case openApp(path: String)
+    case macro(Macro)
 
     var title: String {
         switch self {
@@ -216,12 +217,13 @@ enum Action: Hashable {
         case .system(let a): return a.title
         case .openApp(let path):
             return "Open " + FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: "")
+        case .macro(let m): return m.title
         }
     }
 }
 
 extension Action: Codable {
-    private enum CodingKeys: String, CodingKey { case type, shortcut, system, path }
+    private enum CodingKeys: String, CodingKey { case type, shortcut, system, path, macro }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -231,6 +233,7 @@ extension Action: Codable {
         case "shortcut": self = .shortcut(try c.decode(KeyShortcut.self, forKey: .shortcut))
         case "system": self = .system(try c.decode(SystemAction.self, forKey: .system))
         case "openApp": self = .openApp(path: try c.decode(String.self, forKey: .path))
+        case "macro": self = .macro(try c.decode(Macro.self, forKey: .macro))
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "Unknown action '\(other)'")
         }
@@ -250,6 +253,9 @@ extension Action: Codable {
         case .openApp(let path):
             try c.encode("openApp", forKey: .type)
             try c.encode(path, forKey: .path)
+        case .macro(let m):
+            try c.encode("macro", forKey: .type)
+            try c.encode(m, forKey: .macro)
         }
     }
 }
@@ -385,6 +391,8 @@ struct Config {
     var version = 1
     var enabled = true
     var scroll = ScrollSettings()
+    var lighting = LightingSettings()
+    var pointer = PointerSettings()
     /// Seconds a button must be held before "Hold" fires.
     var holdDelay: Double = 0.35
     /// Max seconds between two clicks for "Double Click".
@@ -415,7 +423,7 @@ struct Config {
 
 extension Config: Codable {
     private enum CodingKeys: String, CodingKey {
-        case version, enabled, scroll, holdDelay, doubleClickInterval, mappings, profiles, didSetUpLoginItem
+        case version, enabled, scroll, lighting, pointer, holdDelay, doubleClickInterval, mappings, profiles, didSetUpLoginItem
     }
 
     init(from decoder: Decoder) throws {
@@ -424,6 +432,8 @@ extension Config: Codable {
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? d.version
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? d.enabled
         scroll = (try? c.decodeIfPresent(ScrollSettings.self, forKey: .scroll)) ?? d.scroll
+        lighting = (try? c.decodeIfPresent(LightingSettings.self, forKey: .lighting)) ?? d.lighting
+        pointer = (try? c.decodeIfPresent(PointerSettings.self, forKey: .pointer)) ?? d.pointer
         holdDelay = try c.decodeIfPresent(Double.self, forKey: .holdDelay) ?? d.holdDelay
         doubleClickInterval = try c.decodeIfPresent(Double.self, forKey: .doubleClickInterval) ?? d.doubleClickInterval
         mappings = try c.decodeIfPresent([Mapping].self, forKey: .mappings) ?? []

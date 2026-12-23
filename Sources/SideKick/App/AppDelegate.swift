@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         setUpMainMenu()
         setUpStatusItem()
         AppState.shared.startup()
+        LightingController.shared.startup()
+        PointerController.shared.startup()
 
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(showSettings), name: .sideKickShowSettings, object: nil)
@@ -22,6 +24,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if ConfigStore.shared.isFirstLaunch || !Accessibility.isTrusted {
             showSettings()
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        PointerController.shared.restore()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -68,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             .map(\.enabled)
             .removeDuplicates()
             .sink { [weak self] enabled in
+                if !enabled { MacroPlayer.shared.stop() }
                 self?.statusItem.button?.appearsDisabled = !enabled
             }
             .store(in: &cancellables)

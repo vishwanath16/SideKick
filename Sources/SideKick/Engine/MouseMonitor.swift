@@ -115,6 +115,7 @@ final class MouseMonitor {
 
         switch type {
         case .otherMouseDown:
+            LightingController.shared.mouseClicked()
             if let notify = onButtonPressed {
                 DispatchQueue.main.async { notify(button) }
             }

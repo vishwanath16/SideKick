@@ -32,6 +32,7 @@ so you only set it up once.
   - **editing**: copy/paste/undo
   - **media keys**: play/pause, next track, previous track, volume
   - **open an app**
+  - **macros**: several shortcuts in order, with delays and repeats
   - **disable the button**
 - **Per-app profiles**: give a button different actions in Chrome, Photoshop or any other app. Buttons you don't customize use your *All Apps* settings.
 
@@ -50,6 +51,14 @@ so you only set it up once.
   | ⌥ | Scroll precisely |
 
   You can change each key in the Scrolling tab.
+
+**Lights & Pointer** (HyperX mice)
+- Control the light on the HyperX Pulsefire Core and Pulsefire FPS Pro: solid, breathing, heartbeat, candle, color cycle, fade on click, change on click or off, with brightness and speed
+- Every effect works with a single color, 2 to 12 colors you choose, or a 12-color rainbow
+- Optionally turn the light off when you're not using the Mac
+- A separate pointer speed for HyperX mice, with an option to turn acceleration off
+- Lighting needs **System Settings → Privacy & Security → Input Monitoring**, because macOS treats the mouse's lighting connection like a keyboard
+- SideKick doesn't write to the mouse's memory, so lighting works only while SideKick is running. Changing the mouse's own DPI steps or polling rate isn't supported
 
 **Everything else**
 - Menu bar app with no Dock icon and very little CPU or memory use
@@ -119,6 +128,9 @@ git push origin v1.0.0
 | `Sources/SideKick/Engine/MouseMonitor.swift` | Event tap. Catches button presses and detects click, double click and hold. Chooses the per-app profile |
 | `Sources/SideKick/Engine/ScrollEngine.swift` | Smooth scrolling, trackpad simulation, acceleration and modifier-key features |
 | `Sources/SideKick/Engine/ActionPerformer.swift` | Sends shortcuts, media keys and clicks, and opens apps |
+| `Sources/SideKick/Engine/LightingController.swift` | HyperX lighting. Uses the packet format documented by [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) |
+| `Sources/SideKick/Engine/PointerController.swift` | Separate pointer speed for HyperX mice |
+| `Sources/SideKick/Engine/MacroPlayer.swift` | Plays macros |
 | `Sources/SideKick/Model/` | Data model and the settings file (`ConfigStore`) |
 | `Sources/SideKick/System/` | Accessibility permission and start at login (`SMAppService`) |
 | `Sources/SideKick/App/` | App entry, menu bar icon, live status, developer links |

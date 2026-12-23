@@ -7,6 +7,8 @@ struct SettingsView: View {
                 .tabItem { Label("Buttons", systemImage: "computermouse") }
             ScrollingTab()
                 .tabItem { Label("Scrolling", systemImage: "arrow.up.and.down") }
+            LightsTab()
+                .tabItem { Label("Lights & Pointer", systemImage: "lightbulb") }
             GeneralTab()
                 .tabItem { Label("General", systemImage: "gearshape") }
             AboutTab()

@@ -382,6 +382,7 @@ struct MappingRow: View {
     let mapping: Mapping
     @EnvironmentObject var store: ConfigStore
     @State private var isRecording = false
+    @State private var isEditingMacro = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -409,13 +410,29 @@ struct MappingRow: View {
                     ActionMenu(
                         current: mapping.action,
                         onSelect: { store.setAction($0, for: mapping.id) },
-                        onRecord: { isRecording = true }
+                        onRecord: { isRecording = true },
+                        onMacro: { isEditingMacro = true }
                     )
                 }
             }
             .frame(width: 250)
         }
         .padding(.vertical, 3)
+        .sheet(isPresented: $isEditingMacro) {
+            MacroEditor(
+                macro: currentMacro ?? Macro(),
+                onSave: { macro in
+                    store.setAction(.macro(macro), for: mapping.id)
+                    isEditingMacro = false
+                },
+                onCancel: { isEditingMacro = false }
+            )
+        }
+    }
+
+    private var currentMacro: Macro? {
+        if case .macro(let macro) = mapping.action { return macro }
+        return nil
     }
 }
 
@@ -425,10 +442,12 @@ struct ActionMenu: View {
     let current: Action
     let onSelect: (Action) -> Void
     let onRecord: () -> Void
+    let onMacro: () -> Void
 
     var body: some View {
         Menu {
             Button("Record Keyboard Shortcut…", action: onRecord)
+            Button(isMacro ? "Edit Macro…" : "Create Macro…", action: onMacro)
             Divider()
             ForEach(SystemAction.Category.allCases, id: \.self) { category in
                 Menu(category.rawValue) {
@@ -448,6 +467,11 @@ struct ActionMenu: View {
         } label: {
             Text(current.title).lineLimit(1)
         }
+    }
+
+    private var isMacro: Bool {
+        if case .macro = current { return true }
+        return false
     }
 }
 

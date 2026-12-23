@@ -14,6 +14,8 @@ enum ActionPerformer {
             NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path),
                                                configuration: NSWorkspace.OpenConfiguration(),
                                                completionHandler: nil)
+        case .macro(let macro):
+            MacroPlayer.shared.toggle(macro)
         }
     }
 
